@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from "react-router-dom";
 import { CATEGORIES } from "../site/data/catalogue";
 import Home from "./Home";
 import { BlankPage, ContactPage, NotFound } from "./pages";
+import DirectorProfilePage from "./Profile";
 import { SiteLayout } from "./ui";
 
 /* Original WordPress URLs → V2 URLs (the live site links Textile to /textile-2/, which 404s). */
@@ -22,6 +23,7 @@ export const v2Routes: RouteObject[] = [
       { path: "exim-training", element: <BlankPage title="EXIM Training" /> },
       { path: "gallery", element: <BlankPage title="Gallery" /> },
       { path: "contact", element: <ContactPage /> },
+      { path: "directors/:slug", element: <DirectorProfilePage /> },
       ...LEGACY.map(([from, to]) => ({ path: from, element: <Navigate to={to} replace /> })),
       { path: "*", element: <NotFound /> },
     ],

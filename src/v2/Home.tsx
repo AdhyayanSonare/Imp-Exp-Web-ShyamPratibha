@@ -258,23 +258,22 @@ function Directors() {
   return (
     <section className="v2-people" id="directors" aria-roledescription="carousel" aria-label="Meet our directors">
       <div className="v2-people-inner">
-        <h2 className="v2-stagger" data-reveal>
-          <span>Meet the people</span><span>behind every</span><span>shipment.</span>
-        </h2>
-        <div className="v2-people-intro" data-reveal>
-          <p>Four directors oversee the whole export cycle themselves.</p>
-          <p>From sourcing at the farm to the sealed container.</p>
-        </div>
+        <header className="v2-people-head" data-reveal>
+          <p className="v2-eyebrow v2-eyebrow-ink"><span>(06)</span>Leadership</p>
+          <h2>The people behind every shipment. <span>Four directors oversee the whole export cycle themselves, from sourcing at the farm to the sealed container.</span></h2>
+        </header>
 
         <div className="v2-people-track" ref={track} tabIndex={0} aria-label="Directors"
           onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); } }}>
           {DIRECTORS.map((d, i) => (
-            <article key={d.name} className="v2-person" aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${d.name}`}>
-              <h3>{d.role}.</h3>
-              <p>{d.text}</p>
+            <article key={d.name} className={`v2-person${d.profile ? " has-profile" : ""}`} aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${d.name}`}>
               <div className="v2-person-photo"><img src={d.photo} alt={`Portrait of ${d.name}`} loading="lazy" /></div>
-              <p className="v2-person-name">{d.name}</p>
-              <p className="v2-person-role">Director</p>
+              <h3 className="v2-person-name">
+                {d.profile ? <Link to={d.profile} className="v2-person-link">{d.name}</Link> : d.name}
+              </h3>
+              <p className="v2-person-role">{d.role}</p>
+              <p className="v2-person-text">{d.text}</p>
+              {d.profile && <span className="v2-link v2-person-more" aria-hidden="true">View profile <SIcon name="arrow" /></span>}
             </article>
           ))}
         </div>
