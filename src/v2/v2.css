@@ -58,12 +58,12 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 
 /* ───────── Type ───────── */
 
-.v2 h1, .v2 h2 { font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
+.v2 h1, .v2 h2 { font-family: "Inter Tight", "Plus Jakarta Sans", sans-serif; font-weight: 500; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
 .v2 h1 { font-size: clamp(2.6rem, 6.4vw, 5.25rem); }
 .v2 h2 { font-size: clamp(2rem, 4.2vw, 3.4rem); }
 .v2 h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; text-wrap: balance; }
 .v2 p { color: var(--muted); text-wrap: pretty; }
-.v2-hl { font-style: normal; color: var(--frost); }
+.v2-hl { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--frost); }
 .v2-lede { font-size: clamp(1.05rem, 1.4vw, 1.2rem); max-width: 52ch; color: var(--text-2) !important; }
 
 /* ───────── Buttons & links ───────── */

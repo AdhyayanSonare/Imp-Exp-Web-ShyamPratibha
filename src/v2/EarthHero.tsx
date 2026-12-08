@@ -15,7 +15,7 @@ import "./hero.css";
 
 /* ───────── Content (editable) ───────── */
 
-const NAME = { first: "Pratibha", last: "shyam" };
+const NAME = { first: "Pratibha", last: "Shyam" };
 const NAV_STATUS = { label: "Shipping worldwide", detail: "Nagpur, IN" };
 const NAV_CTA = { label: "Get a quote", to: "/contact#quote" };
 const INTRO = {
@@ -126,7 +126,7 @@ function HeroNavbar({ started }: { started: boolean }) {
       transition={reveal(reduce, MOTION.delays.nav, 0.8)}
     >
       <nav aria-label="Primary" className="ph-nav">
-        <Link to="/" className="ph-nav-logo" aria-label={`${COMPANY.shortName}, home`}>{NAME.first + NAME.last}</Link>
+        <Link to="/" className="ph-nav-logo" aria-label={`${COMPANY.shortName}, home`}>{NAME.first + NAME.last.toLowerCase()}</Link>
         <ul id="ph-menu" className="ph-nav-links">
           {NAV.map((n) => (
             <li key={n.to}>

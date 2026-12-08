@@ -6,7 +6,7 @@
   --ph-ink: #eef3f9;
   --ph-accent: #8fc4ff;
   --ph-muted: #8f9db3;
-  --ph-minimal: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --ph-minimal: "Inter Tight", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --ph-display: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --ph-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ph-gutter: 16px;
@@ -155,20 +155,20 @@
 }
 .ph-stage a, .ph-stage button { pointer-events: auto; }
 
-.ph-name-stack { position: relative; width: min(100%, 760px); container-type: inline-size; }
+.ph-name-stack { position: relative; margin-top: clamp(24px, 7svh, 80px); width: min(100%, 820px); container-type: inline-size; }
 
-.ph-name {
+.ph-hero .ph-name {
   --ph-mask-top: 0.015em;
   --ph-mask-bottom: 0.015em;
   position: relative; display: flex; flex-direction: column;
-  margin: 0; line-height: 0.8;
-  font-family: var(--ph-minimal); font-weight: 300; text-transform: none;
+  margin: 0; line-height: 0.98;
+  font-family: "Manrope", var(--ph-minimal); font-weight: 800; text-transform: none;
 }
 .ph-name-first, .ph-name-last { display: block; letter-spacing: -0.045em; }
-.ph-name-first { font-size: 19cqw; margin-left: -0.05em; color: var(--ph-accent); }
-.ph-name-last { font-size: 19cqw; margin-left: -0.05em; color: var(--ph-ink); }
+.ph-name-first { font-size: 18.5cqw; margin-left: -0.05em; color: #fff; }
+.ph-name-last { font-size: 14.5cqw; margin-left: -0.05em; margin-top: -0.04em; color: #bee1ee; }
 .ph-word { display: inline-block; white-space: nowrap; }
-.ph-letter-mask { display: inline-block; clip-path: inset(var(--ph-mask-top) -0.25em var(--ph-mask-bottom) -0.25em); }
+.ph-letter-mask { display: inline-block; padding-bottom: 0.22em; margin-bottom: -0.22em; clip-path: inset(var(--ph-mask-top) -0.25em var(--ph-mask-bottom) -0.25em); }
 .ph-letter { display: inline-block; }
 
 .ph-intro { max-width: 400px; }
@@ -191,3 +191,18 @@
 @media (prefers-reduced-motion: reduce) {
   .ph-status-dot::after { animation: none; }
 }
+
+/* Navbar links: an underline draws in from the left and the label brightens to the accent (replaces the label roll) */
+.ph-nav-links .ph-nav-link { position: relative; transition: color 0.3s var(--ph-ease); }
+.ph-nav-links .ph-roll > span + span { display: none; }
+.ph-nav-links .ph-nav-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1.5px; border-radius: 2px;
+  background: #bee1ee; transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ph-ease);
+}
+@media (hover: hover) {
+  .ph-nav-links .ph-nav-link:hover { color: #bee1ee; }
+  .ph-nav-links .ph-nav-link:hover .ph-roll > span:first-child { transform: none; }
+  .ph-nav-links .ph-nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+.ph-nav-links .ph-nav-link:focus-visible::after { transform: scaleX(1); }
+@media (max-width: 1023px) { .ph-nav-links .ph-nav-link::after { display: none; } }
