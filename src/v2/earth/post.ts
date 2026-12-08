@@ -58,6 +58,7 @@ const finalFrag = /* glsl */ `
   precision highp sampler3D;
   uniform sampler2D tLens, tGlow; uniform float uGlowNorm; uniform bool uCompositor;
   uniform sampler3D tDesat; uniform sampler2D tCurve; uniform vec3 uBg;
+  uniform bool uTransparent; uniform sampler2D tAlpha;
   varying vec2 vUv;
   float curve(float x){ return texture2D(tCurve, vec2(clamp(x, 0.0, 1.0) * (4095.0 / 4096.0) + 0.5 / 4096.0, 0.5)).r; }
 
@@ -89,10 +90,11 @@ const finalFrag = /* glsl */ `
       c += texture2D(tGlow, vUv).rgb * uGlowNorm * 1.5 * vec3(0.5, 0.8, 1.0);
       c = max(colorCorrection(c), vec3(0.0));
     }
-    ${filmicFragment.split("void main() {")[1].replace("vec3 c = max(texture2D(tScene, vUv).rgb, vec3(0.0));", "").replace(/}\s*$/, "")}
+    ${filmicFragment.split("void main() {")[1].replace("vec3 c = max(texture2D(tScene, vUv).rgb, vec3(0.0));", "").replace(/}\s*$/, "")
+      .replace("gl_FragColor = vec4(o, 1.0);", "gl_FragColor = vec4(o, uTransparent ? texture2D(tAlpha, vUv).a : 1.0);")}
   }`;
 
-export function createPost(renderer: THREE.WebGLRenderer, filmic: { curveTex: THREE.Texture; cubeTex: THREE.Data3DTexture }) {
+export function createPost(renderer: THREE.WebGLRenderer, filmic: { curveTex: THREE.Texture; cubeTex: THREE.Data3DTexture }, opts: { transparent?: boolean } = {}) {
   const LEVELS = 8;
   const hdr = { type: THREE.HalfFloatType, depthBuffer: false } as const;
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
@@ -114,7 +116,11 @@ export function createPost(renderer: THREE.WebGLRenderer, filmic: { curveTex: TH
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, transparent: true,
   });
   const finalMat = mat(finalFrag, {
-    tLens: { value: COMPOSITOR ? lensRT.texture : sceneRT.texture }, uCompositor: { value: COMPOSITOR }, tGlow: { value: mips[0].texture }, uGlowNorm: { value: 1 / LEVELS }, uBg: { value: new THREE.Vector3(10 / 255, 15 / 255, 21 / 255) },
+    tLens: { value: COMPOSITOR ? lensRT.texture : sceneRT.texture }, uCompositor: { value: COMPOSITOR }, tGlow: { value: mips[0].texture }, uGlowNorm: { value: 1 / LEVELS },
+    // Transparent: no navy under the render, and the scene's coverage goes out as (premultiplied) alpha, so the
+    // planet disc is opaque while the limb glow adds light over whatever the page draws behind the canvas.
+    uBg: { value: opts.transparent ? new THREE.Vector3() : new THREE.Vector3(10 / 255, 15 / 255, 21 / 255) },
+    uTransparent: { value: !!opts.transparent }, tAlpha: { value: sceneRT.texture },
     tDesat: { value: filmic.cubeTex }, tCurve: { value: filmic.curveTex },
   });
 

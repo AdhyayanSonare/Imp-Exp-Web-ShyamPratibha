@@ -6,7 +6,7 @@ export const TOTAL_FRAMES = 1344; // scene frame_end; rotation is one full turn 
 
 /* Camera "hero page carema angle" */
 export const HERO_CAMERA = {
-  location: [-2.331918954849243, 3.7396881580352783, -0.27527427673339844] as const,
+  location: [-1.9772287607192993, 3.602850914001465, -0.2227896749973297] as const,
   quaternion: { w: 0.215022012591362, x: 0.27066895365715027, y: -0.7260885238647461, z: -0.5943899154663086 },
   lens: 43.1,
   sensor: 36,

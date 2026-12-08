@@ -86,12 +86,12 @@ async function loadFilmic(url: string) {
 
 export type EarthScene = { start(): void; stop(): void; resize(): void; dispose(): void; ready: Promise<void> };
 
-export function createEarthScene(canvas: HTMLCanvasElement, opts: { animate: boolean; frame?: number }): EarthScene {
+export function createEarthScene(canvas: HTMLCanvasElement, opts: { animate: boolean; frame?: number; transparent?: boolean }): EarthScene {
   const base = import.meta.env.BASE_URL;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: !!opts.transparent, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // Filmic pass writes display-referred values itself
-  renderer.setClearColor(0x000000, 1); // World: black background
+  renderer.setClearColor(0x000000, opts.transparent ? 0 : 1); // World: black background (or see-through, for a page background behind)
 
   const scene = new THREE.Scene();
   // Blender Z-up → three Y-up. Everything below `root` uses Blender coordinates directly.
@@ -182,7 +182,9 @@ export function createEarthScene(canvas: HTMLCanvasElement, opts: { animate: boo
     new THREE.ShaderMaterial({
       uniforms: { uSun: { value: sunWorld }, uRadius: { value: EARTH_RADIUS * 1.003 }, uIntensity: { value: 1 } },
       vertexShader: limbVertex, fragmentShader: limbFragment,
-      blending: THREE.AdditiveBlending, transparent: true, depthTest: false, depthWrite: false, side: THREE.FrontSide,
+      // additive colour, alpha left alone: the glow adds light without hiding what sits behind the canvas
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthTest: false, depthWrite: false, side: THREE.FrontSide,
     }),
   );
   limb.renderOrder = 10;
@@ -197,7 +199,7 @@ export function createEarthScene(canvas: HTMLCanvasElement, opts: { animate: boo
     Object.assign(earthMat.uniforms, {
       diffuseMap: { value: d }, illumMap: { value: i }, cloudsMap: { value: c }, normalMap: { value: n }, glossMap: { value: g },
     });
-    post = createPost(renderer, f);
+    post = createPost(renderer, f, { transparent: !!opts.transparent });
     resize();
   });
   let loaded = false;
