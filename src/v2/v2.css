@@ -94,17 +94,21 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .v2-round:hover:not(:disabled) { background: var(--ink); color: var(--ice-hi); }
 .v2-round:disabled { opacity: 0.3; cursor: default; }
 
-/* ───────── Header (subpages) ───────── */
+/* ───────── Header: one floating, frosted pill on every page ───────── */
 
+.v2 { --header-h: 76px; }
 .v2-header {
-  position: sticky; top: 12px; z-index: 50;
+  position: fixed; top: 12px; left: 0; right: 0; z-index: 50;
   display: flex; align-items: center; gap: 16px;
   width: min(var(--max), calc(100% - 2 * var(--pad)));
-  margin: 12px auto 0; padding: 8px 8px 8px 18px;
-  border: 1px solid var(--line); border-radius: 999px;
-  background: rgba(4, 9, 20, 0.7);
-  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+  margin: 0 auto; padding: 8px 8px 8px 18px;
+  border: 1px solid rgba(190, 210, 240, 0.14); border-radius: 999px;
+  background: rgba(4, 9, 20, 0.38);
+  backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
 }
+/* Subpages: keep their content clear of the floating bar */
+.v2-header + main { padding-top: var(--header-h); }
 .v2-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; margin-right: auto; }
 .v2-mark { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(180deg, #0b1c40 0%, #345a98 55%, #d9e3f0 78%, #6f8cbd 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
 .v2-nav { display: flex; gap: 4px; }
@@ -266,22 +270,6 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   content: ""; position: absolute; left: 0; right: 0; bottom: 4%; height: 30%; pointer-events: none;
   background: radial-gradient(45% 60% at 70% 60%, rgba(244, 247, 251, 0.45), transparent 70%);
 }
-/* Before the footer: the horizon sits higher and fades out over a longer, eased tail into the page colour,
-   so it meets the footer's dark top without a hard band */
-.v2-atmos-quote {
-  background: linear-gradient(180deg,
-    #040914 0%, #071331 20%, #10275a 40%, #29497f 56%, #6f8cbd 68%, #c3d2e7 75%, #e2e9f3 78%,
-    #b9c9e2 81%, #7f98c4 84.5%, #4a6a9c 88%, #28457a 91%, #152b55 94%, #0a1736 97%, #050b1a 99%, #040914 100%);
-}
-.v2-atmos-quote::after { bottom: 14%; }
-/* The footer that follows starts in the page colour and lets its glow come in lower, so the two read as one fade */
-main:has(> .v2-atmos-quote:last-child) + .v2-footer {
-  margin-top: 0;
-  background:
-    radial-gradient(70% 55% at 50% 100%, rgba(111, 140, 189, 0.55), transparent 70%),
-    radial-gradient(40% 30% at 22% 45%, rgba(44, 82, 150, 0.3), transparent 70%),
-    linear-gradient(180deg, #040914 0%, #071331 30%, #0a1834 50%, #15305f 80%, #24477f 100%);
-}
 .v2-atmos-inner {
   position: relative; z-index: 1;
   width: min(var(--max), 100% - 2 * var(--pad)); margin-inline: auto;
@@ -332,6 +320,17 @@ main:has(> .v2-atmos-quote:last-child) + .v2-footer {
 .v2-doclist svg { color: var(--frost); }
 .v2-terms { display: flex; gap: 8px; margin-bottom: auto; padding-bottom: 18px; }
 .v2-terms span { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); font-weight: 600; font-size: 14px; letter-spacing: 0.04em; color: var(--frost); }
+
+/* Minimal pass: compact cards, small type, decorations scaled down */
+.v2-bento-why { grid-auto-rows: auto; gap: 10px; }
+.v2-bento-why .v2-cell { padding: 18px 20px; gap: 6px; border-radius: 16px; }
+.v2-bento-why .v2-cell-icon { font-size: 18px; padding-bottom: 10px; margin-bottom: 0; }
+.v2-bento-why h3, .v2-w-quality h3, .v2-w-network h3 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+.v2-bento-why p { font-size: 13.5px; line-height: 1.5; }
+.v2-bento-why .v2-doclist { gap: 6px; margin-top: 6px; }
+.v2-bento-why .v2-doclist li { padding: 4px 10px; font-size: 12px; gap: 6px; }
+.v2-bento-why .v2-terms { margin-bottom: 0; padding-bottom: 10px; gap: 6px; }
+.v2-bento-why .v2-terms span { padding: 3px 10px; font-size: 11.5px; }
 
 @media (max-width: 900px) {
   .v2-bento-why { grid-template-columns: 1fr 1fr; grid-template-areas: "quality quality" "direct range" "paper freight" "paper network"; }

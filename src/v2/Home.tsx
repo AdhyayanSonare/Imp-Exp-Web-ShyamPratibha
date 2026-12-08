@@ -4,15 +4,16 @@ import { SiteIconSprite } from "../site/components/SiteIcon";
 import { TOP_CATEGORIES } from "../site/data/catalogue";
 import { FARM_TO_CONTAINER } from "../site/data/pages";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "../lib/motion";
-import { ABOUT_INTRO, CERTIFICATES, COMPANY, DIRECTORS, PRESENCE, QUOTE, STATS, WHY_US } from "./content";
+import { ABOUT_INTRO, CERTIFICATES, DIRECTORS, PRESENCE, STATS, WHY_US } from "./content";
 import EarthHero from "./EarthHero";
-import { Footer, Hl, QuoteForm, SIcon, WorldMap, useReveal } from "./ui";
+import { Footer, Header, Hl, SIcon, WorldMap, useReveal } from "./ui";
 
 export default function Home() {
   const scope = useReveal();
   return (
     <div className="v2" ref={scope}>
       <SiteIconSprite />
+      <Header />
       <EarthHero />
       <main id="main">
         <About />
@@ -22,7 +23,6 @@ export default function Home() {
         <Certificates />
         <Directors />
         <Presence />
-        <Quote />
       </main>
       <Footer />
     </div>
@@ -303,27 +303,6 @@ function Presence() {
         <p>Head office in Nagpur, India, and an office in Dubai, UAE.</p>
       </header>
       <div data-reveal><WorldMap pins={PRESENCE} /></div>
-    </section>
-  );
-}
-
-/* ───────── Quote: sky-to-horizon band with an ice form card ───────── */
-
-function Quote() {
-  return (
-    <section className="v2-atmos v2-atmos-quote" id="quote">
-      <div className="v2-atmos-inner v2-quote">
-        <div className="v2-quote-copy" data-reveal>
-          <h2><Hl t={QUOTE.title} /></h2>
-          <p className="v2-lede">{QUOTE.text}</p>
-          <ul className="v2-checks">{QUOTE.points.map((p) => <li key={p}><SIcon name="check" />{p}</li>)}</ul>
-          <div className="v2-direct">
-            <a href={COMPANY.phoneHref}><SIcon name="phone" />{COMPANY.phoneDisplay}</a>
-            <a href={`mailto:${COMPANY.email}`}><SIcon name="mail" />{COMPANY.email}</a>
-          </div>
-        </div>
-        <div className="v2-form-card" data-reveal><QuoteForm /></div>
-      </div>
     </section>
   );
 }

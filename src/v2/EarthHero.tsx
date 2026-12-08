@@ -8,7 +8,6 @@ import { Link } from "react-router-dom";
 import { LazyMotion, domAnimation, m, useReducedMotion, type Transition } from "motion/react";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import { COMPANY } from "./content";
-import { NAV } from "./ui";
 import { createEarthScene } from "./earth/EarthScene";
 import ColorBends from "./backgrounds/ColorBends";
 import "./hero.css";
@@ -17,7 +16,6 @@ import "./hero.css";
 
 const NAME = { first: "Pratibha", last: "Shyam" };
 const NAV_STATUS = { label: "Shipping worldwide", detail: "Nagpur, IN" };
-const NAV_CTA = { label: "Get a quote", to: "/contact#quote" };
 const INTRO = {
   roles: ["Agro", "Textiles", "Pharma"],
   headline: ["From Indian farms", "to ports across the world."],
@@ -106,44 +104,6 @@ function MaskedWord({ text, delay, from, reverse = false, started }: { text: str
         );
       })}
     </span>
-  );
-}
-
-function HeroNavbar({ started }: { started: boolean }) {
-  const reduce = useReducedMotion();
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-  return (
-    <m.header
-      className={`ph-wrap ph-header${open ? " is-open" : ""}`}
-      initial={{ opacity: 0, transform: "translateY(-8px)" }}
-      animate={started ? { opacity: 1, transform: "translateY(0px)" } : undefined}
-      transition={reveal(reduce, MOTION.delays.nav, 0.8)}
-    >
-      <nav aria-label="Primary" className="ph-nav">
-        <Link to="/" className="ph-nav-logo" aria-label={`${COMPANY.shortName}, home`}>{NAME.first + NAME.last.toLowerCase()}</Link>
-        <ul id="ph-menu" className="ph-nav-links">
-          {NAV.map((n) => (
-            <li key={n.to}>
-              <Link to={n.to} className="ph-nav-link" onClick={() => setOpen(false)}>
-                <span className="ph-roll"><span>{n.label}</span><span aria-hidden>{n.label}</span></span>
-              </Link>
-            </li>
-          ))}
-          <li className="ph-nav-menu-cta"><InkButton label={NAV_CTA.label} to={NAV_CTA.to} icon="up-right" /></li>
-        </ul>
-        <div className="ph-nav-cta"><InkButton label={NAV_CTA.label} to={NAV_CTA.to} icon="up-right" /></div>
-        <button type="button" className="ph-nav-toggle" aria-expanded={open} aria-controls="ph-menu"
-          aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
-          <span /><span />
-        </button>
-      </nav>
-    </m.header>
   );
 }
 
@@ -261,8 +221,6 @@ export default function EarthHero() {
           animate={started ? { opacity: 1, scale: 1 } : undefined}
           transition={reveal(reduce, MOTION.delays.earth, 1.6)}
         />
-
-        <HeroNavbar started={started} />
 
         <div className="ph-wrap ph-stage">
           <div className="ph-name-stack">
