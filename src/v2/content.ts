@@ -30,12 +30,12 @@ export interface Certificate { name: string; issuer: string; image?: string; hre
 export const CERTIFICATES: Certificate[] = [];
 
 export const WHY_US = [
-  { title: "Quality-assured products", text: "Every consignment is inspected and graded before dispatch, against international standards and the sample you approved." },
-  { title: "Direct from farmers & FPOs", text: "We buy from farmers, FPOs and trusted manufacturers, so produce is traceable, fresh and fairly priced without extra middlemen." },
-  { title: "One supplier, many categories", text: "Agriculture, grains, pulses, spices, frozen and dehydrated lines, textiles and pharmaceuticals, combined in a single order." },
-  { title: "Complete export paperwork", text: "Invoices, packing lists, certificates of origin, phytosanitary certificates and customs clearance, prepared by our team." },
-  { title: "Sea and air, tracked", text: "Freight booked with trusted partners on FOB, CFR or CIF terms and tracked until the container reaches you." },
-  { title: "A network that answers", text: "International buyers, distributors and partners who help us read markets and respond quickly." },
+  { title: "Quality-assured products", text: "Every consignment is inspected and graded against international standards and your approved sample." },
+  { title: "Direct from farmers & FPOs", text: "Traceable, fresh and fairly priced, with no extra middlemen." },
+  { title: "One supplier, many categories", text: "Agro, frozen, dehydrated, textiles and pharma in a single order." },
+  { title: "Complete export paperwork", text: "Every document prepared by our team." },
+  { title: "Sea and air, tracked", text: "Booked with trusted partners and tracked until it reaches you." },
+  { title: "A network that answers", text: "Buyers and partners worldwide who help us read markets and respond fast." },
 ];
 
 export const PRESENCE = [

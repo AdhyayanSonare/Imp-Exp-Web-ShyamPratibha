@@ -266,6 +266,22 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   content: ""; position: absolute; left: 0; right: 0; bottom: 4%; height: 30%; pointer-events: none;
   background: radial-gradient(45% 60% at 70% 60%, rgba(244, 247, 251, 0.45), transparent 70%);
 }
+/* Before the footer: the horizon sits higher and fades out over a longer, eased tail into the page colour,
+   so it meets the footer's dark top without a hard band */
+.v2-atmos-quote {
+  background: linear-gradient(180deg,
+    #040914 0%, #071331 20%, #10275a 40%, #29497f 56%, #6f8cbd 68%, #c3d2e7 75%, #e2e9f3 78%,
+    #b9c9e2 81%, #7f98c4 84.5%, #4a6a9c 88%, #28457a 91%, #152b55 94%, #0a1736 97%, #050b1a 99%, #040914 100%);
+}
+.v2-atmos-quote::after { bottom: 14%; }
+/* The footer that follows starts in the page colour and lets its glow come in lower, so the two read as one fade */
+main:has(> .v2-atmos-quote:last-child) + .v2-footer {
+  margin-top: 0;
+  background:
+    radial-gradient(70% 55% at 50% 100%, rgba(111, 140, 189, 0.55), transparent 70%),
+    radial-gradient(40% 30% at 22% 45%, rgba(44, 82, 150, 0.3), transparent 70%),
+    linear-gradient(180deg, #040914 0%, #071331 30%, #0a1834 50%, #15305f 80%, #24477f 100%);
+}
 .v2-atmos-inner {
   position: relative; z-index: 1;
   width: min(var(--max), 100% - 2 * var(--pad)); margin-inline: auto;
@@ -299,19 +315,19 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 /* ───────── Why-us bento ───────── */
 
 .v2-bento-why {
-  grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(230px, auto);
+  grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(180px, auto);
   grid-template-areas: "quality quality direct" "paper range freight" "paper network network";
 }
 .v2-w-quality { grid-area: quality; } .v2-w-direct { grid-area: direct; } .v2-w-paper { grid-area: paper; }
 .v2-w-range { grid-area: range; } .v2-w-freight { grid-area: freight; } .v2-w-network { grid-area: network; }
 .v2-bento-why p { font-size: 15px; max-width: 52ch; }
 .v2-w-quality h3, .v2-w-network h3 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 500; letter-spacing: -0.025em; }
-.v2-doclist { display: grid; gap: 8px; margin-top: 12px; }
+.v2-doclist { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .v2-doclist li {
-  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px;
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
   background: rgba(4, 9, 20, 0.42); border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  font-size: 14px; font-weight: 500; color: var(--text);
+  font-size: 13px; font-weight: 500; color: var(--text);
 }
 .v2-doclist svg { color: var(--frost); }
 .v2-terms { display: flex; gap: 8px; margin-bottom: auto; padding-bottom: 18px; }

@@ -15,8 +15,12 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100svh;
-  min-height: 640px;
+  /* Fills the screen, but grows rather than clipping when the content needs more height (short or landscape screens) */
+  min-height: 100svh;
+  /* Extra room below the first screen where the Earth fades out into the next section */
+  --ph-fade: clamp(100px, 18svh, 200px);
+  box-sizing: content-box;
+  padding-bottom: var(--ph-fade);
   overflow: clip;
   background: var(--ph-page);
   color: var(--ph-ink);
@@ -38,6 +42,14 @@
 .ph-earth { position: absolute; inset: 0; z-index: 0; }
 .ph-earth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ph-ease); }
 .ph-earth-canvas.is-ready { opacity: 1; }
+
+/* Bottom fade: the scene's opacity drops away into the page colour below, so there's no hard edge */
+.ph-hero::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none;
+  height: calc(var(--ph-fade) + 22svh);
+  background: linear-gradient(to bottom,
+    rgb(4 9 20 / 0) 0%, rgb(4 9 20 / 0.25) 25%, rgb(4 9 20 / 0.6) 50%, rgb(4 9 20 / 0.88) 75%, #040914 100%);
+}
 
 /* ───────── Navbar ───────── */
 
@@ -92,7 +104,7 @@
 .ph-status { display: none; }
 @media (min-width: 1024px) {
   .ph-status {
-    position: absolute; z-index: 2; right: max(var(--ph-gutter), (100% - 1440px) / 2); bottom: clamp(28px, 6svh, 64px); margin: 0;
+    position: absolute; z-index: 2; right: max(var(--ph-gutter), (100% - 1440px) / 2); bottom: calc(var(--ph-fade) + clamp(28px, 6svh, 64px)); margin: 0;
     display: inline-flex; align-items: center; gap: 8px;
     color: var(--ph-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; white-space: nowrap;
   }
@@ -155,7 +167,12 @@
 }
 .ph-stage a, .ph-stage button { pointer-events: auto; }
 
-.ph-name-stack { position: relative; margin-top: clamp(24px, 7svh, 80px); width: min(100%, 820px); container-type: inline-size; }
+/* The name scales with the shorter of width and height: on a short window it shrinks so the intro stays on screen */
+.ph-name-stack {
+  position: relative; margin-top: clamp(0px, 10svh - 40px, 80px);
+  width: clamp(min(100%, 300px), (100svh - 400px) * 2.1, min(100%, 820px));
+  container-type: inline-size;
+}
 
 .ph-hero .ph-name {
   --ph-mask-top: 0.015em;
@@ -179,6 +196,14 @@
 .ph-intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 .ph-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ph-links .ph-nav-link { text-transform: none; letter-spacing: 0.01em; font-size: 13px; min-height: 32px; }
+
+/* Short screens (laptops, landscape tablets): tighter intro spacing */
+@media (max-height: 820px) {
+  .ph-intro-roles { margin-bottom: 10px; }
+  .ph-intro-headline { margin-bottom: 14px; font-size: clamp(20px, 2vw, 26px); }
+  .ph-intro-rule { margin-bottom: 14px; }
+  .ph-intro-description { margin-bottom: 18px; font-size: 14px; line-height: 1.5; }
+}
 
 /* Phones and tablets: the Earth sits behind everything, so the copy gets a scrim to stay legible */
 @media (max-width: 1023px) {
