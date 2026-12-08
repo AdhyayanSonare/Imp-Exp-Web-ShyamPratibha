@@ -1,8 +1,9 @@
 import { Navigate, type RouteObject } from "react-router-dom";
 import { CATEGORIES } from "../site/data/catalogue";
 import Home from "./Home";
-import { BlankPage, ContactPage, NotFound } from "./pages";
+import { ContactPage, NotFound } from "./pages";
 import DirectorProfilePage from "./Profile";
+import { AboutPage, AgriculturePage, CategoryPage, EximPage, GalleryPage, ProductsPage } from "./subpages";
 import { SiteLayout } from "./ui";
 
 /* Original WordPress URLs → V2 URLs (the live site links Textile to /textile-2/, which 404s). */
@@ -16,12 +17,12 @@ export const v2Routes: RouteObject[] = [
   {
     element: <SiteLayout />,
     children: [
-      { path: "about-us", element: <BlankPage title="About us" /> },
-      { path: "products", element: <BlankPage title="Products" /> },
-      { path: "products/agriculture", element: <BlankPage title="Agriculture" /> },
-      ...CATEGORIES.map((c) => ({ path: c.path.slice(1), element: <BlankPage key={c.slug} title={c.title} /> })),
-      { path: "exim-training", element: <BlankPage title="EXIM Training" /> },
-      { path: "gallery", element: <BlankPage title="Gallery" /> },
+      { path: "about-us", element: <AboutPage /> },
+      { path: "products", element: <ProductsPage /> },
+      { path: "products/agriculture", element: <AgriculturePage /> },
+      ...CATEGORIES.map((c) => ({ path: c.path.slice(1), element: <CategoryPage key={c.slug} category={c} /> })),
+      { path: "exim-training", element: <EximPage /> },
+      { path: "gallery", element: <GalleryPage /> },
       { path: "contact", element: <ContactPage /> },
       { path: "directors/:slug", element: <DirectorProfilePage /> },
       ...LEGACY.map(([from, to]) => ({ path: from, element: <Navigate to={to} replace /> })),

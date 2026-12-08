@@ -44,27 +44,21 @@ export function ContactPage() {
     <div ref={scope}>
       <PageHero title="Contact *us.*" text={CONTACT_PAGE.heroText} />
 
-      <section className="v2-section v2-methods">
-        {methods.map((m) => (
-          <a key={m.label} href={m.href} className="v2-method" data-reveal
-            {...(m.icon === "pin" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-            <SIcon name={m.icon} />
-            <span className="v2-method-label">{m.label}</span>
-            <span className="v2-method-value">{m.value}</span>
-            <span className="v2-link">{m.action} <SIcon name="arrow-ur" /></span>
-          </a>
-        ))}
-      </section>
-
       <section className="v2-section v2-quote v2-quote-page" id="quote">
         <div className="v2-quote-copy" data-reveal>
           <h2>Request <em className="v2-hl">a quote.</em></h2>
           <p className="v2-lede">The more detail you share (grade, quantity, packing, destination port and shipping terms), the more accurate your quotation.</p>
-          <dl className="v2-faq">
-            {CONTACT_PAGE.faqs.slice(1, 4).map((f) => (
-              <div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>
+          <ul className="v2-contact-list" aria-label="Contact details">
+            {methods.map((m) => (
+              <li key={m.label}>
+                <a href={m.href} {...(m.icon === "pin" ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  <span className="v2-contact-icon"><SIcon name={m.icon} /></span>
+                  <span className="v2-contact-text"><small>{m.label}</small>{m.value}</span>
+                  <SIcon name="arrow-ur" className="v2-contact-go" />
+                </a>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
         <div className="v2-form-card" data-reveal><QuoteForm /></div>
       </section>

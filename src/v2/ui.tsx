@@ -163,7 +163,9 @@ const EMPTY = { first: "", last: "", phone: "", email: "", country: "", product:
 
 export function QuoteForm({ id }: { id?: string }) {
   const [f, setF] = useState(EMPTY);
-  const [sent, setSent] = useState<"" | "whatsapp" | "email">("");
+  const [sent, setSent] = useState<"" | "whatsapp" | "email" | "delivered" | "sending" | "error">("");
+  const [error, setError] = useState("");
+  const [trap, setTrap] = useState(""); // honeypot, hidden from people
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
 
   const message = () => [
@@ -175,15 +177,34 @@ export function QuoteForm({ id }: { id?: string }) {
     f.spec && `Specification: ${f.spec}`,
   ].filter(Boolean).join("\n");
 
+  const openMailApp = () => {
+    window.location.href = `mailto:${COMPANY.email}?subject=${encodeURIComponent(`Quote request: ${f.product}`)}&body=${encodeURIComponent(message())}`;
+    setSent("email");
+  };
+
+  /* "Send by email" posts to /api/quote (server sends through Resend). If the endpoint isn't configured
+     or can't be reached, it falls back to opening the visitor's email app, so the form always works. */
+  const sendEmail = async () => {
+    setSent("sending"); setError("");
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...f, website: trap }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string; error?: string };
+      if (res.ok && data.ok) { setSent("delivered"); setF(EMPTY); return; }
+      if (res.status === 503 || res.status === 404 || res.status === 405) return openMailApp(); // not configured / no backend
+      setError(data.error || "Something went wrong."); setSent("error");
+    } catch {
+      openMailApp();
+    }
+  };
+
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const viaEmail = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "email";
-    if (viaEmail) {
-      window.location.href = `mailto:${COMPANY.email}?subject=${encodeURIComponent(`Quote request: ${f.product}`)}&body=${encodeURIComponent(message())}`;
-    } else {
-      window.open(`https://wa.me/${QUOTE.whatsapp}?text=${encodeURIComponent(message())}`, "_blank", "noopener");
-    }
-    setSent(viaEmail ? "email" : "whatsapp");
+    if ((e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "email") { void sendEmail(); return; }
+    window.open(`https://wa.me/${QUOTE.whatsapp}?text=${encodeURIComponent(message())}`, "_blank", "noopener");
+    setSent("whatsapp");
   };
 
   return (
@@ -208,14 +229,18 @@ export function QuoteForm({ id }: { id?: string }) {
       <Field label="Specification" optional>
         <textarea rows={4} value={f.spec} onChange={set("spec")} placeholder="Grade, quantity, packing, destination port, shipping terms" />
       </Field>
+      <input type="text" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
       <div className="v2-form-actions">
         <button type="submit" value="whatsapp" className="v2-btn v2-btn-ice">Send on WhatsApp <SIcon name="send" /></button>
-        <button type="submit" value="email" className="v2-btn v2-btn-ghost">Send by email</button>
+        <button type="submit" value="email" className="v2-btn v2-btn-ghost" disabled={sent === "sending"}>{sent === "sending" ? "Sending…" : "Send by email"}</button>
       </div>
       <p className="v2-form-note" aria-live="polite">
         {sent === "whatsapp" && "WhatsApp opened in a new tab with your request filled in. Press send there to reach us."}
         {sent === "email" && "Your email app should now be open with your request ready to send."}
-        {!sent && "Your request opens in WhatsApp or your email app, ready to send. Nothing is stored on this site."}
+        {sent === "delivered" && "Thank you. Your request has reached our team, and we'll reply with a quotation."}
+        {sent === "error" && error}
+        {(!sent || sent === "sending") && "Send on WhatsApp, or by email straight to our team. Nothing is stored on this site."}
       </p>
     </form>
   );
