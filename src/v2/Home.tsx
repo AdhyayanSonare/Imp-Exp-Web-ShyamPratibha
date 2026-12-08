@@ -45,41 +45,69 @@ function Head({ title, text, children }: { title: string; text?: string; childre
 /* ───────── About: one statement, then the numbers in a ruled row ───────── */
 
 function About() {
+  const root = useRef<HTMLElement>(null);
+  const words = (t: string, cls: string) => t.split(" ").map((w, i) => <span key={cls + i} className={`v2-w ${cls}`}>{w} </span>);
+
+  useGSAP(() => {
+    if (prefersReducedMotion()) return;
+    const q = gsap.utils.selector(root);
+    // Statement: words light up one by one as it scrolls through the viewport
+    gsap.fromTo(q(".v2-w"), { opacity: 0.12 }, {
+      opacity: 1, ease: "none", stagger: 0.05,
+      scrollTrigger: { trigger: q(".v2-statement")[0], start: "top 80%", end: "bottom 45%", scrub: 0.6 },
+    });
+    // Metrics: the rules draw across, then each cell rises in and its number counts up; replays on re-entry
+    const grid = q(".v2-metrics")[0];
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(grid, { "--rule": 0 }, { "--rule": 1, duration: 1.1, ease: "expo.inOut" });
+    q(".v2-metric").forEach((cell, i) => {
+      const num = cell.querySelector<HTMLElement>("[data-to]")!;
+      const to = Number(num.dataset.to);
+      const n = { v: 0 };
+      const at = 0.25 + i * 0.14;
+      tl.fromTo(cell, { opacity: 0, y: 32, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1, ease: "expo.out" }, at);
+      tl.fromTo(n, { v: 0 }, {
+        v: to, duration: 2.4, ease: "power2.out",
+        onUpdate: () => { num.textContent = Math.round(n.v).toLocaleString("en-IN"); },
+      }, at);
+    });
+    tl.progress(0);
+    ScrollTrigger.create({
+      trigger: grid, start: "top 85%", end: "bottom top",
+      onEnter: () => tl.restart(), onEnterBack: () => tl.restart(),
+      onLeaveBack: () => tl.pause(0),
+    });
+    // The whole block eases out as it scrolls away upward
+    gsap.to(q(".v2-about-inner")[0], {
+      opacity: 0.25, y: -40, ease: "none",
+      scrollTrigger: { trigger: root.current, start: "bottom 70%", end: "bottom top", scrub: true },
+    });
+  }, { scope: root });
+
   return (
-    <section className="v2-section v2-about" id="about">
-      <div className="v2-about-grid">
-        <div className="v2-about-side" data-reveal>
-          <p className="v2-eyebrow"><span>(01)</span>{ABOUT_INTRO.label}</p>
-          <Link to={ABOUT_INTRO.link.to} className="v2-link">{ABOUT_INTRO.link.label} <SIcon name="arrow" /></Link>
+    <section className="v2-section v2-about" id="about" ref={root}>
+      <div className="v2-about-inner">
+        <div className="v2-about-grid">
+          <div className="v2-about-side" data-reveal>
+            <p className="v2-eyebrow"><span>(01)</span>{ABOUT_INTRO.label}</p>
+            <Link to={ABOUT_INTRO.link.to} className="v2-link">{ABOUT_INTRO.link.label} <SIcon name="arrow" /></Link>
+          </div>
+          <h2 className="v2-statement" aria-label={`${ABOUT_INTRO.lead} ${ABOUT_INTRO.text}`}>
+            <span aria-hidden="true">{words(ABOUT_INTRO.lead, "v2-w-lead")}{words(ABOUT_INTRO.text, "v2-w-rest")}</span>
+          </h2>
         </div>
-        <div>
-          <h2 className="v2-statement" data-reveal>{ABOUT_INTRO.lead} <span>{ABOUT_INTRO.text}</span></h2>
-          <dl className="v2-stats">
-            {STATS.map((s) => (
-              <div key={s.label} className="v2-stat" data-reveal>
-                <dt className="v2-stat-label">{s.label}</dt>
-                <dd className="v2-stat-num"><Counter to={s.value} />{s.suffix}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <dl className="v2-metrics">
+          {STATS.map((s, i) => (
+            <div key={s.label} className="v2-metric">
+              <dt className="v2-metric-label">{s.label}</dt>
+              <dd className="v2-metric-num"><span data-to={s.value}>{s.value.toLocaleString("en-IN")}</span>{s.suffix}</dd>
+              <span className="v2-metric-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
-}
-
-function Counter({ to }: { to: number }) {
-  const el = useRef<HTMLSpanElement>(null);
-  useGSAP(() => {
-    if (prefersReducedMotion()) return;
-    const n = { v: 0 };
-    gsap.to(n, {
-      v: to, duration: 1.8, ease: "expo.out",
-      scrollTrigger: { trigger: el.current, start: "top 92%", once: true },
-      onUpdate: () => { if (el.current) el.current.textContent = Math.round(n.v).toLocaleString("en-IN"); },
-    });
-  });
-  return <span ref={el}>{to.toLocaleString("en-IN")}</span>;
 }
 
 /* ───────── Products bento ───────── */
