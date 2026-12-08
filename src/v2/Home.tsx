@@ -42,46 +42,29 @@ function Head({ title, text, children }: { title: string; text?: string; childre
   );
 }
 
-/* ───────── About: bento of statement, photos and stats ───────── */
+/* ───────── About: one statement, then the numbers in a ruled row ───────── */
 
 function About() {
-  const [farmers, countries, commodities, years] = STATS;
-  const [loading, field, team] = ABOUT_INTRO.photos;
   return (
-    <section className="v2-section" id="about">
-      <div className="v2-bento v2-bento-about">
-        <article className="v2-cell v2-ice v2-a-intro" data-reveal>
-          <h2><Hl t={ABOUT_INTRO.title} /></h2>
-          <p>{ABOUT_INTRO.text}</p>
-          <Link to="/about-us" className="v2-link">Our story <SIcon name="arrow" /></Link>
-        </article>
-        <figure className="v2-cell v2-photo v2-a-photo" data-reveal>
-          <img src={loading} alt="Bagged cargo being loaded into a shipping container" loading="lazy" />
-          <figcaption>Container loading</figcaption>
-        </figure>
-        <Stat s={farmers} className="v2-sky v2-a-s1" />
-        <Stat s={countries} className="v2-navy v2-a-s2" />
-        <Stat s={commodities} className="v2-navy v2-a-s3" />
-        <Stat s={years} className="v2-ice v2-a-s4" />
-        <figure className="v2-cell v2-photo v2-a-team" data-reveal>
-          <img src={team} alt="The Pratibhashyam team at the port" loading="lazy" />
-          <figcaption>Our team at the port</figcaption>
-        </figure>
-        <figure className="v2-cell v2-photo v2-a-field" data-reveal>
-          <img src={field} alt="Our team on a sourcing visit to a farm" loading="lazy" />
-          <figcaption>Sourcing at the farm</figcaption>
-        </figure>
+    <section className="v2-section v2-about" id="about">
+      <div className="v2-about-grid">
+        <div className="v2-about-side" data-reveal>
+          <p className="v2-eyebrow"><span>(01)</span>{ABOUT_INTRO.label}</p>
+          <Link to={ABOUT_INTRO.link.to} className="v2-link">{ABOUT_INTRO.link.label} <SIcon name="arrow" /></Link>
+        </div>
+        <div>
+          <h2 className="v2-statement" data-reveal>{ABOUT_INTRO.lead} <span>{ABOUT_INTRO.text}</span></h2>
+          <dl className="v2-stats">
+            {STATS.map((s) => (
+              <div key={s.label} className="v2-stat" data-reveal>
+                <dt className="v2-stat-label">{s.label}</dt>
+                <dd className="v2-stat-num"><Counter to={s.value} />{s.suffix}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
-  );
-}
-
-function Stat({ s, className }: { s: (typeof STATS)[number]; className: string }) {
-  return (
-    <div className={`v2-cell v2-stat ${className}`} data-reveal>
-      <span className="v2-stat-num"><Counter to={s.value} />{s.suffix}</span>
-      <span className="v2-stat-label">{s.label}</span>
-    </div>
   );
 }
 
@@ -315,19 +298,12 @@ function Directors() {
 
 function Presence() {
   return (
-    <section className="v2-section" id="presence">
-      <Head title="Two offices. *Buyers in 15+ countries.*" text="Our head office is in Nagpur, at the centre of India, and we also have an office in Dubai, UAE." />
-      <div className="v2-bento v2-bento-presence">
-        <div className="v2-cell v2-navy v2-map-cell" data-reveal><WorldMap pins={PRESENCE} /></div>
-        {PRESENCE.map((o, i) => (
-          <div key={o.title} className={`v2-cell ${i ? "v2-sky" : "v2-ice"} v2-office`} data-reveal>
-            <SIcon name="pin" className="v2-cell-icon" />
-            <span className="v2-tag">{o.text}</span>
-            <h3>{o.title}</h3>
-            {i === 0 && <p>{COMPANY.address}</p>}
-          </div>
-        ))}
-      </div>
+    <section className="v2-section v2-presence" id="presence">
+      <header className="v2-head v2-head-center" data-reveal>
+        <h2>Where <em className="v2-hl">we operate.</em></h2>
+        <p>Head office in Nagpur, India, and an office in Dubai, UAE.</p>
+      </header>
+      <div data-reveal><WorldMap pins={PRESENCE} /></div>
     </section>
   );
 }

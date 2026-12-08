@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { SIcon, SiteIconSprite } from "../site/components/SiteIcon";
 import { LAND_MASK, MASK_COLS, MASK_LAT0, MASK_ROWS, MASK_STEP } from "../site/data/worldMask.generated";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "../lib/motion";
+import { TOP_CATEGORIES } from "../site/data/catalogue";
 import { COMPANY, QUOTE } from "./content";
 import "./v2.css";
 
@@ -56,23 +57,72 @@ export function Header() {
 }
 
 /* shortcut: interim footer, replace when the footer inspiration arrives. */
+/* Closing CTA over a night-sky panel, then a frosted sheet with the links and the name set full width. */
+const FOOTER_COLS = [
+  { title: "Company", links: NAV.filter((n) => n.to !== "/products").map((n) => ({ label: n.label, to: n.to })) },
+  { title: "Products", links: TOP_CATEGORIES.map((c) => ({ label: c.title, to: c.path })) },
+  {
+    title: "Connect",
+    links: [
+      { label: "Call us", href: COMPANY.phoneHref },
+      { label: "WhatsApp", href: `https://wa.me/91${COMPANY.phoneRaw}` },
+      { label: "Email us", href: `mailto:${COMPANY.email}` },
+      { label: "Directions", href: COMPANY.mapHref },
+    ],
+  },
+] as const;
+
 export function Footer() {
   return (
     <footer className="v2-footer">
-      <div className="v2-footer-top">
-        <div>
-          <p className="v2-footer-name">{COMPANY.legalName}</p>
-          <address>{COMPANY.address}</address>
-        </div>
-        <nav aria-label="Footer">
-          {NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}
-        </nav>
-        <div className="v2-footer-contact">
-          <a href={COMPANY.phoneHref}>{COMPANY.phoneDisplay}</a>
-          <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+      <div className="v2-footer-cta">
+        <p className="v2-footer-pill"><i aria-hidden="true" />Shipping to 15+ countries</p>
+        <h2><Hl t="Ready to source *from India?*" /></h2>
+        <p className="v2-footer-lede">Tell us the product, grade and destination port. Our team replies within one working day with a clear, no-obligation quotation.</p>
+        <div className="v2-footer-actions">
+          <Link to="/contact#quote" className="v2-footer-primary">Request a quote <span aria-hidden="true"><SIcon name="arrow-ur" /></span></Link>
+          <a href={`mailto:${COMPANY.email}`} className="v2-footer-mail">{COMPANY.email}</a>
         </div>
       </div>
-      <p className="v2-footer-legal">© {new Date().getFullYear()} {COMPANY.legalName}. Nagpur, India.</p>
+
+      <div className="v2-footer-sheet">
+        <div className="v2-footer-legal">
+          <span>© {new Date().getFullYear()} {COMPANY.legalName}</span>
+          <span>All rights reserved</span>
+        </div>
+        <div className="v2-footer-main">
+          <div className="v2-footer-about">
+            <p>Indian produce and products, exported end to end.</p>
+            <span>Nagpur, India · Dubai, UAE</span>
+          </div>
+          <nav className="v2-footer-cols" aria-label="Footer">
+            {FOOTER_COLS.map((col) => (
+              <div key={col.title}>
+                <h3>{col.title}</h3>
+                <ul>
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      {"to" in l
+                        ? <Link to={l.to}>{l.label}</Link>
+                        : <a href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l.label}</a>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        {/* The name fills the sheet's width at any size; textLength spreads the letters to the exact edge */}
+        <svg className="v2-footer-mark" viewBox="0 0 1000 124" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+          <defs>
+            <linearGradient id="v2-footer-mark-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#f4f7fb" />
+              <stop offset="1" stopColor="#b7cdeb" stopOpacity="0.55" />
+            </linearGradient>
+          </defs>
+          <text x="0" y="104" textLength="1000" lengthAdjust="spacing" fill="url(#v2-footer-mark-fill)">Pratibhashyam</text>
+        </svg>
+      </div>
     </footer>
   );
 }

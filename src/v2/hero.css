@@ -6,6 +6,7 @@
   --ph-ink: #eef3f9;
   --ph-accent: #8fc4ff;
   --ph-muted: #8f9db3;
+  --ph-minimal: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --ph-display: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --ph-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ph-gutter: 16px;
@@ -28,43 +29,47 @@
 .ph-accent { color: var(--ph-accent); }
 .ph-ink { color: var(--ph-ink); }
 .ph-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ph-filters { position: absolute; }
 
 /* ───────── Background (ColorBends) and Earth ───────── */
 
 /* The Earth canvas is transparent past the planet, so the bends show around it and its glow adds over them */
-.ph-bends { position: absolute; inset: 0; z-index: 0; opacity: 0.75; pointer-events: none; }
+.ph-bends { position: absolute; inset: 0; z-index: 0; opacity: 0.4; pointer-events: none; }
 
-/* Overscanned so the cursor drift never shows an edge */
-.ph-earth { position: absolute; inset: -24px; z-index: 0; will-change: transform; }
+.ph-earth { position: absolute; inset: 0; z-index: 0; }
 .ph-earth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ph-ease); }
 .ph-earth-canvas.is-ready { opacity: 1; }
 
 /* ───────── Navbar ───────── */
 
 .ph-header { z-index: 5; flex: none; }
-.ph-nav {
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: repeat(5, auto);
-  justify-content: space-between;
-  align-items: center;
-  row-gap: 6px;
-  padding-block: 14px 6px;
-}
-.ph-nav-logo {
-  grid-row: 1; grid-column: 1 / -1; justify-self: center;
-  overflow-y: clip; line-height: 1;
-  font-family: var(--ph-display); font-weight: 900; letter-spacing: -0.045em; text-transform: uppercase;
-  font-size: 22px; color: var(--ph-accent);
-}
-.ph-nav-cta { grid-row: 1; grid-column: 1 / -1; justify-self: end; }
-.ph-nav-left, .ph-nav-right { display: contents; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
-.ph-nav-left > li, .ph-nav-right > li { grid-row: 2; }
+.ph-nav { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--ph-nav-h); }
+.ph-nav-logo { font-family: var(--ph-minimal); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--ph-ink); }
+.ph-nav-links { display: flex; align-items: center; gap: clamp(20px, 3vw, 44px); margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.ph-nav-menu-cta { display: none; }
+.ph-nav-toggle { display: none; }
 
+/* Below desktop: links fold into a dropdown panel behind a two-line toggle */
 @media (max-width: 1023px) {
-  .ph-nav-cta .ph-cta { gap: 0; padding: 4px; }
-  .ph-nav-cta .ph-cta-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ph-nav { height: 68px; }
+  .ph-nav-cta { display: none; }
+  .ph-nav-toggle {
+    display: grid; place-content: center; gap: 6px; width: 44px; height: 44px; padding: 0; cursor: pointer;
+    border: 1px solid rgb(238 243 249 / 0.25); border-radius: 50%; background: rgb(10 15 21 / 0.4); color: var(--ph-ink);
+  }
+  .ph-nav-toggle span { display: block; width: 16px; height: 1.5px; background: currentColor; transition: transform 0.35s var(--ph-ease); }
+  .is-open .ph-nav-toggle span:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .is-open .ph-nav-toggle span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  .ph-nav-links {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 0; padding: 10px 20px 20px;
+    border: 1px solid rgb(238 243 249 / 0.12); border-radius: 18px; background: rgb(10 15 21 / 0.94);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    opacity: 0; visibility: hidden; transform: translateY(-6px);
+    transition: opacity 0.3s var(--ph-ease), transform 0.3s var(--ph-ease), visibility 0.3s;
+  }
+  .is-open .ph-nav-links { opacity: 1; visibility: visible; transform: none; }
+  .ph-nav-links .ph-nav-link { width: 100%; min-height: 52px; border-bottom: 1px solid rgb(238 243 249 / 0.08); font-size: 14px; }
+  .ph-nav-menu-cta { display: block; padding-top: 18px; }
 }
 
 /* Rolling labels: the visible copy slides up and out as its twin slides up into place */
@@ -82,25 +87,6 @@
   color: var(--ph-ink);
 }
 .ph-nav-link[aria-current="page"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-
-@media (min-width: 640px) {
-  .ph-nav {
-    --ph-nav-u: calc(100cqw / 1280);
-    --ph-nav-gap: clamp(16px, 2.4vw, 28px);
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-areas: "left logo right";
-    justify-content: normal;
-    height: var(--ph-nav-h);
-    padding-block: 0;
-  }
-  .ph-nav-logo { grid-area: logo; font-size: clamp(22px, 26 * var(--ph-nav-u), 30px); }
-  .ph-nav-left, .ph-nav-right { display: flex; }
-  .ph-nav-left { grid-area: left; justify-self: end; gap: var(--ph-nav-gap); margin-right: var(--ph-nav-gap); }
-  .ph-nav-right { grid-area: right; justify-self: start; gap: var(--ph-nav-gap); margin-left: var(--ph-nav-gap); }
-  .ph-nav-cta { grid-area: right; }
-  .ph-nav-link { font-size: clamp(12px, 14 * var(--ph-nav-u), 14px); }
-}
-@media (min-width: 1024px) { .ph-nav { --ph-nav-gap: clamp(28px, 48 * var(--ph-nav-u), 64px); } }
 
 /* The status note: bottom-right over the Earth, where a wide screen has room for it */
 .ph-status { display: none; }
@@ -170,34 +156,20 @@
 .ph-stage a, .ph-stage button { pointer-events: auto; }
 
 .ph-name-stack { position: relative; width: min(100%, 760px); container-type: inline-size; }
-.ph-layer { position: relative; }
-.ph-layer-ink { position: absolute; inset: 0; }
 
 .ph-name {
   --ph-mask-top: 0.015em;
   --ph-mask-bottom: 0.015em;
   position: relative; display: flex; flex-direction: column;
   margin: 0; line-height: 0.8;
-  font-family: var(--ph-display); font-weight: 900; text-transform: uppercase;
+  font-family: var(--ph-minimal); font-weight: 300; text-transform: none;
 }
-.ph-name-first, .ph-name-last { display: block; letter-spacing: 0.02em; will-change: transform; }
-.ph-name-first { font-size: 17.6cqw; margin-left: -0.039em; color: var(--ph-accent); }
-.ph-name-last { align-self: flex-end; font-size: 17.6cqw; margin-right: -0.05em; color: var(--ph-ink); }
+.ph-name-first, .ph-name-last { display: block; letter-spacing: -0.045em; }
+.ph-name-first { font-size: 19cqw; margin-left: -0.05em; color: var(--ph-accent); }
+.ph-name-last { font-size: 19cqw; margin-left: -0.05em; color: var(--ph-ink); }
 .ph-word { display: inline-block; white-space: nowrap; }
 .ph-letter-mask { display: inline-block; clip-path: inset(var(--ph-mask-top) -0.25em var(--ph-mask-bottom) -0.25em); }
 .ph-letter { display: inline-block; }
-
-/* The ink spotlight: inside the circle the name is swapped for its outline */
-.ph-ink-first, .ph-ink-last { filter: url(#ph-ink-outline); }
-.ph-layer-base {
-  -webkit-mask-image: radial-gradient(circle var(--ph-spot-r) at var(--ph-spot-x) var(--ph-spot-y), transparent calc(var(--ph-spot-r) - 1px), #000 var(--ph-spot-r));
-  mask-image: radial-gradient(circle var(--ph-spot-r) at var(--ph-spot-x) var(--ph-spot-y), transparent calc(var(--ph-spot-r) - 1px), #000 var(--ph-spot-r));
-}
-.ph-layer-ink {
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle var(--ph-spot-r) at var(--ph-spot-x) var(--ph-spot-y), #000 calc(var(--ph-spot-r) - 1px), transparent var(--ph-spot-r));
-  mask-image: radial-gradient(circle var(--ph-spot-r) at var(--ph-spot-x) var(--ph-spot-y), #000 calc(var(--ph-spot-r) - 1px), transparent var(--ph-spot-r));
-}
 
 .ph-intro { max-width: 400px; }
 .ph-intro-roles { display: flex; flex-wrap: wrap; gap: 0.75em; margin: 0 0 14px; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ph-ink); }
@@ -215,14 +187,6 @@
     background: linear-gradient(to top, rgb(10 15 21 / 0.92) 30%, rgb(10 15 21 / 0));
   }
 }
-
-/* ───────── Cursor ───────── */
-
-.ph-has-cursor, .ph-has-cursor * { cursor: none; }
-.ph-cursor { position: absolute; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
-.ph-cursor-pos { position: absolute; top: 0; left: 0; }
-.ph-cursor-ring { position: absolute; border-radius: 50%; border: 1.5px solid var(--ph-accent); }
-.ph-cursor-dot { position: absolute; border-radius: 50%; background: var(--ph-accent); box-shadow: 0 0 0 2px var(--ph-page); }
 
 @media (prefers-reduced-motion: reduce) {
   .ph-status-dot::after { animation: none; }

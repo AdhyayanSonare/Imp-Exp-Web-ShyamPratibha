@@ -89,7 +89,8 @@ export type EarthScene = { start(): void; stop(): void; resize(): void; dispose(
 export function createEarthScene(canvas: HTMLCanvasElement, opts: { animate: boolean; frame?: number; transparent?: boolean }): EarthScene {
   const base = import.meta.env.BASE_URL;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: !!opts.transparent, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // 1.25 max: the post chain (MSAA HDR target + lens + bloom pyramid) runs per pixel, and 2x is 2.5x the work
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // Filmic pass writes display-referred values itself
   renderer.setClearColor(0x000000, opts.transparent ? 0 : 1); // World: black background (or see-through, for a page background behind)
 
@@ -244,10 +245,15 @@ export function createEarthScene(canvas: HTMLCanvasElement, opts: { animate: boo
     post.render();
   };
 
+  // The Blender animation is 24fps and the planet turns once a minute, so 30fps renders look identical to 60
+  const FRAME_MS = 1000 / 30;
   let raf = 0;
-  const loop = () => {
+  let last = 0;
+  const loop = (now = performance.now()) => {
     raf = requestAnimationFrame(loop);
-    if (loaded) render();
+    if (!loaded || now - last < FRAME_MS) return;
+    last = now;
+    render();
   };
 
   resize();

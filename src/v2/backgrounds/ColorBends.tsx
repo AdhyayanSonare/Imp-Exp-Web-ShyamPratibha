@@ -1,12 +1,15 @@
 /* <ColorBends /> from React Bits (reactbits.dev), ported to TypeScript.
-   Change from the original: the pointer is read on the window (relative to this container), because in the hero
-   the Earth and the copy sit on top of it and the container itself never receives pointer events. */
+   Changes from the original: no pointer interaction (the hero background flows on its own), and for performance
+   it renders at a reduced resolution (the bands are soft, so it is invisible) and at most 30 frames a second. */
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import * as THREE from "three";
 import "./ColorBends.css";
 
 const MAX_COLORS = 8;
+// Fraction of CSS pixels rendered; the gradient is blurry by nature, so a quarter of the pixels looks the same
+const RENDER_SCALE = 0.5;
+const FRAME_MS = 1000 / 30;
 
 const frag = /* glsl */ `
 #define MAX_COLORS ${MAX_COLORS}
@@ -128,8 +131,6 @@ export type ColorBendsProps = {
   scale?: number;
   frequency?: number;
   warpStrength?: number;
-  mouseInfluence?: number;
-  parallax?: number;
   noise?: number;
   iterations?: number;
   intensity?: number;
@@ -155,8 +156,6 @@ export default function ColorBends({
   scale = 1,
   frequency = 1,
   warpStrength = 1,
-  mouseInfluence = 1,
-  parallax = 0.5,
   noise = 0.15,
   iterations = 1,
   intensity = 1.5,
@@ -167,10 +166,8 @@ export default function ColorBends({
   const materialRef = useRef<THREE.ShaderMaterial | null>(null);
   const rotationRef = useRef(rotation);
   const autoRotateRef = useRef(autoRotate);
-  const pointerTargetRef = useRef(new THREE.Vector2(0, 0));
-  const pointerCurrentRef = useRef(new THREE.Vector2(0, 0));
-  const settingsRef = useRef({ speed, scale, frequency, warpStrength, mouseInfluence, parallax, noise, iterations, intensity, bandWidth, transparent });
-  settingsRef.current = { speed, scale, frequency, warpStrength, mouseInfluence, parallax, noise, iterations, intensity, bandWidth, transparent };
+  const settingsRef = useRef({ speed, scale, frequency, warpStrength, noise, iterations, intensity, bandWidth, transparent });
+  settingsRef.current = { speed, scale, frequency, warpStrength, noise, iterations, intensity, bandWidth, transparent };
 
   useEffect(() => {
     const container = containerRef.current!;
@@ -193,8 +190,8 @@ export default function ColorBends({
         uFrequency: { value: initial.frequency },
         uWarpStrength: { value: initial.warpStrength },
         uPointer: { value: new THREE.Vector2(0, 0) },
-        uMouseInfluence: { value: initial.mouseInfluence },
-        uParallax: { value: initial.parallax },
+        uMouseInfluence: { value: 0 },
+        uParallax: { value: 0 },
         uNoise: { value: initial.noise },
         uIterations: { value: initial.iterations },
         uIntensity: { value: initial.intensity },
@@ -209,7 +206,7 @@ export default function ColorBends({
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance", alpha: true });
     rendererRef.current = renderer;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(RENDER_SCALE);
     renderer.setClearColor(0x000000, initial.transparent ? 0 : 1);
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
     container.appendChild(renderer.domElement);
@@ -230,10 +227,13 @@ export default function ColorBends({
     let elapsed = 0;
     let visible = true;
     let resumed = false;
+    let last = 0;
 
-    const loop = () => {
+    const loop = (now: number) => {
       raf = null;
       if (!visible || document.hidden) return;
+      if (!resumed && now - last < FRAME_MS) { raf = requestAnimationFrame(loop); return; }
+      last = now;
       const delta = clock.getDelta();
       const dt = resumed ? 0 : delta;
       resumed = false;
@@ -241,8 +241,6 @@ export default function ColorBends({
       material.uniforms.uTime.value = elapsed;
       const rad = (((rotationRef.current % 360) + autoRotateRef.current * elapsed) * Math.PI) / 180;
       material.uniforms.uRot.value.set(Math.cos(rad), Math.sin(rad));
-      pointerCurrentRef.current.lerp(pointerTargetRef.current, Math.min(1, dt * 8));
-      material.uniforms.uPointer.value.copy(pointerCurrentRef.current);
       renderer.render(scene, camera);
       raf = requestAnimationFrame(loop);
     };
@@ -256,14 +254,6 @@ export default function ColorBends({
     io.observe(container);
     document.addEventListener("visibilitychange", handleVisibility);
 
-    const handlePointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      pointerTargetRef.current.set(
-        ((e.clientX - rect.left) / (rect.width || 1)) * 2 - 1,
-        -(((e.clientY - rect.top) / (rect.height || 1)) * 2 - 1),
-      );
-    };
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     raf = requestAnimationFrame(loop);
 
     return () => {
@@ -271,7 +261,6 @@ export default function ColorBends({
       io.disconnect();
       ro.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
-      window.removeEventListener("pointermove", handlePointerMove);
       geometry.dispose();
       material.dispose();
       renderer.dispose();
@@ -292,8 +281,6 @@ export default function ColorBends({
     u.uScale.value = scale;
     u.uFrequency.value = frequency;
     u.uWarpStrength.value = warpStrength;
-    u.uMouseInfluence.value = mouseInfluence;
-    u.uParallax.value = parallax;
     u.uNoise.value = noise;
     u.uIterations.value = iterations;
     u.uIntensity.value = intensity;
@@ -303,7 +290,7 @@ export default function ColorBends({
     u.uColorCount.value = arr.length;
     u.uTransparent.value = transparent ? 1 : 0;
     rendererRef.current?.setClearColor(0x000000, transparent ? 0 : 1);
-  }, [rotation, autoRotate, speed, scale, frequency, warpStrength, mouseInfluence, parallax, noise, iterations, intensity, bandWidth, colors, transparent]);
+  }, [rotation, autoRotate, speed, scale, frequency, warpStrength, noise, iterations, intensity, bandWidth, colors, transparent]);
 
   return <div ref={containerRef} className={`color-bends-container ${className}`} style={style} />;
 }

@@ -2,22 +2,23 @@
    this file plus src/site/data/pages.ts (COMPANY, ABOUT, CONTACT_PAGE) and src/site/data/catalogue.ts. */
 
 import { ABOUT, COMPANY } from "../site/data/pages";
-import { asset } from "../site/data/catalogue";
 
 export { COMPANY };
 
 /* Published on the live homepage; approved for reuse (PRODUCT.md › Evidence). */
 export const STATS = [
-  { value: 5000, suffix: "+", label: "Farmers connected" },
-  { value: 15, suffix: "+", label: "Countries served" },
-  { value: 20, suffix: "+", label: "Commodities" },
-  { value: 10, suffix: "+", label: "Years in the trade" },
+  { value: 5000, suffix: "+", label: "Farmers and FPOs connected to our sourcing" },
+  { value: 15, suffix: "+", label: "Countries we export to" },
+  { value: 20, suffix: "+", label: "Commodities across four export categories" },
+  { value: 10, suffix: "+", label: "Years in Indian agri and export trade" },
 ];
 
+/* One statement: the lead reads bright, the rest steps back in a muted tone. */
 export const ABOUT_INTRO = {
-  title: "Rooted in India. *Trusted by buyers worldwide.*",
-  text: "Pratibhashyam Exports Pvt Ltd sources from Indian farmers, FPOs and manufacturers and handles procurement, inspection, packing, paperwork and freight in-house, so importers deal with one team from enquiry to delivery.",
-  photos: [asset("ops-loading.jpg"), asset("ops-field.jpg"), asset("ops-port-team.jpg")],
+  label: "Who we are",
+  lead: "Rooted in India, trusted by buyers worldwide.",
+  text: "We source from farmers, FPOs and manufacturers, and handle inspection, paperwork and freight in-house, so importers deal with one team from enquiry to delivery.",
+  link: { label: "Our story", to: "/about-us" },
 };
 
 export interface Director { name: string; role: string; text: string; photo: string }
