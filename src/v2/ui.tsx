@@ -42,13 +42,12 @@ export function Header() {
   return (
     <header className="v2-header">
       <Link to="/" className="v2-brand" aria-label={`${COMPANY.shortName}, home`}>
-        <span className="v2-mark" aria-hidden="true" />
         <span>Pratibhashyam</span>
       </Link>
       <nav className={`v2-nav${open ? " is-open" : ""}`} aria-label="Primary" id="v2-nav">
         {NAV.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
       </nav>
-      <Link to="/contact#quote" className="v2-btn v2-btn-ice v2-header-cta">Get a quote</Link>
+      <Link to="/contact#quote" className="v2-header-cta">Get a quote <span aria-hidden="true"><SIcon name="arrow-ur" /></span></Link>
       <button className="v2-menu" aria-expanded={open} aria-controls="v2-nav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
         <SIcon name={open ? "x" : "menu"} />
       </button>

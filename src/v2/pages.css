@@ -96,7 +96,7 @@
 .pg-team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: clamp(40px, 5vw, 64px); }
 .pg-person { position: relative; display: flex; flex-direction: column; padding: 0 clamp(16px, 2vw, 28px); border-left: 1px solid var(--line-ink); }
 .pg-person:first-child { padding-left: 0; border-left: 0; }
-.pg-person-photo { aspect-ratio: 4 / 5; max-width: 240px; border-radius: 14px; overflow: hidden; background: #c9d6e8; }
+.pg-person-photo { aspect-ratio: 4 / 5; max-width: 240px; border-radius: 14px; overflow: hidden; background: radial-gradient(80% 60% at 50% 38%, #4b5fd6 0%, #2a2f9a 38%, #0d1240 78%, #070a24 100%); }
 .pg-person-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transition: transform 1.2s var(--ease); }
 .pg-person:hover .pg-person-photo img { transform: scale(1.04); }
 .v2 .pg-person h3 { margin-top: 20px; font-size: 1.1rem; font-weight: 600; color: var(--ink); }

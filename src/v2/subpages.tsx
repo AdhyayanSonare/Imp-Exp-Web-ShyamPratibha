@@ -6,8 +6,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { Link } from "react-router-dom";
 import { ABOUT, AGRICULTURE_PAGE, COMPANY, EXIM, GALLERY_PAGE, PRODUCTS_PAGE } from "../site/data/pages";
 import { AGRI_CATEGORIES, AGRI_TOTAL, CATEGORIES, TOP_CATEGORIES, asset, type Category } from "../site/data/catalogue";
-import { DIRECTORS, PRESENCE } from "./content";
-import { Hl, PageHero, SIcon, WorldMap, useReveal } from "./ui";
+import { Hl, PageHero, SIcon, useReveal } from "./ui";
+import { Directors, Presence } from "./Home";
 import "./pages.css";
 
 const useTitle = (t: string) => useEffect(() => { document.title = `${t} | Pratibhashyam Exports`; }, [t]);
@@ -111,37 +111,9 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="pg-ice">
-        <div className="pg-wrap pg-section">
-          <Row n={5} label="Leadership">
-            <h2 className="pg-statement">{ABOUT.leadershipIntro.split(":")[0]}. <span className="pg-dim">Each director oversees a part of the export cycle personally, so buyers always know who is responsible.</span></h2>
-          </Row>
-          <div className="pg-team">
-            {DIRECTORS.map((d) => (
-              <article key={d.name} className="pg-person" data-reveal>
-                <div className="pg-person-photo"><img src={d.photo} alt={`Portrait of ${d.name}`} loading="lazy" /></div>
-                <h3>{d.profile ? <Link to={d.profile}>{d.name}</Link> : d.name}</h3>
-                <p className="pg-person-role">{d.role}</p>
-                <p className="pg-person-text">{d.text}</p>
-                {d.profile && <span className="v2-link" aria-hidden="true">View profile <SIcon name="arrow" /></span>}
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Directors index={5} />
 
-      <section className="pg-wrap pg-section">
-        <Row n={6} label="Where we operate">
-          <h2 className="pg-statement">Two offices, <span className="pg-dim">and an international network of buyers, distributors and partners.</span></h2>
-        </Row>
-        <div className="pg-presence" style={{ marginTop: "clamp(40px, 5vw, 64px)" }}>
-          <div className="pg-presence-map" data-reveal><WorldMap pins={PRESENCE} /></div>
-          <div className="pg-offices">
-            <div className="pg-office" data-reveal><SIcon name="pin" /><h3>Nagpur, India</h3><p>Head office. {COMPANY.address}</p></div>
-            <div className="pg-office" data-reveal><SIcon name="globe" /><h3>Dubai, UAE</h3><p>Our office in the UAE.</p></div>
-          </div>
-        </div>
-      </section>
+      <Presence />
 
     </div>
   );

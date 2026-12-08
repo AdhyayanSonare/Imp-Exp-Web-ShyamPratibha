@@ -39,10 +39,10 @@ export default function DirectorProfilePage() {
             {p.links.map((l) => <li key={l.href}><a href={l.href} {...external}>{l.label} <SIcon name="arrow-ur" /></a></li>)}
           </ul>
         </div>
-        <figure className="v2-pf-photo" data-reveal><img src={p.photo} alt={`Portrait of ${p.name}`} /></figure>
+        <figure className="v2-pf-photo" data-reveal><img src={p.cutout ?? p.photo} alt={`Portrait of ${p.name}`} /></figure>
       </section>
 
-      <section className="v2-section v2-pf-block">
+      {p.highlights.length > 0 && <section className="v2-section v2-pf-block">
         <dl className="v2-stats v2-pf-stats" data-reveal>
           {p.highlights.map((h) => (
             <div key={h.label} className="v2-stat">
@@ -51,13 +51,13 @@ export default function DirectorProfilePage() {
             </div>
           ))}
         </dl>
-      </section>
+      </section>}
 
       <Block n={1} label="Biography">
         <div className="v2-pf-bio">{p.bio.map((t) => <p key={t}>{t}</p>)}</div>
       </Block>
 
-      <Block n={2} label="Roles">
+      {(p.current.length > 0 || p.past.length > 0) && <Block n={2} label="Roles">
         <div className="v2-pf-roles">
           <div>
             <h3>Current</h3>
@@ -68,23 +68,23 @@ export default function DirectorProfilePage() {
             <ul className="v2-pf-list v2-pf-list-muted">{p.past.map((r) => <li key={r}>{r}</li>)}</ul>
           </div>
         </div>
-      </Block>
+      </Block>}
 
-      <Block n={3} label="Education">
+      {p.education.length > 0 && <Block n={3} label="Education">
         <ul className="v2-pf-table">
           {p.education.map((e) => (
             <li key={e.degree}><span>{e.year ?? ""}</span><strong>{e.degree}</strong><em>{e.school}</em></li>
           ))}
         </ul>
-      </Block>
+      </Block>}
 
-      <Block n={4} label="Awards & recognition">
+      {p.awards.length > 0 && <Block n={4} label="Awards & recognition">
         <ul className="v2-pf-table v2-pf-awards">
           {p.awards.map((a) => <li key={a.name}><span>{a.year}</span><strong>{a.name}</strong></li>)}
         </ul>
-      </Block>
+      </Block>}
 
-      <Block n={5} label="Profile presentation">
+      {(p.deck || p.documents.length > 0) && <Block n={5} label="Profile presentation">
         {p.deck ? (
           <div className="v2-pf-deck">
             <iframe src={p.deck.href} title={p.deck.label} loading="lazy" />
@@ -103,7 +103,7 @@ export default function DirectorProfilePage() {
             ))}
           </ul>
         )}
-      </Block>
+      </Block>}
     </div>
   );
 }

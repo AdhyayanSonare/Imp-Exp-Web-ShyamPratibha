@@ -2,6 +2,7 @@
    this file plus src/site/data/pages.ts (COMPANY, ABOUT, CONTACT_PAGE) and src/site/data/catalogue.ts. */
 
 import { ABOUT, COMPANY } from "../site/data/pages";
+import { asset } from "../site/data/catalogue";
 
 export { COMPANY };
 
@@ -21,15 +22,18 @@ export const ABOUT_INTRO = {
   link: { label: "Our story", to: "/about-us" },
 };
 
-export interface Director { name: string; role: string; text: string; photo: string; profile?: string }
-/* Name–photo mapping confirmed on the live homepage; roles as published on the live About page. */
-export const DIRECTORS: Director[] = ABOUT.leaders.map((d) =>
-  d.name === "Dr. Hemant Sonare" ? { ...d, profile: "/directors/hemant-sonare" } : d);
+export interface Director { name: string; role: string; text: string; photo: string; cutout: string; profile: string }
+const SLUGS = ["hemant-sonare", "amit-bhole", "sudhir-kachore", "deepak-wankhede"];
+/* Name–photo mapping confirmed on the live homepage; roles as published on the live About page.
+   `cutout` is the same portrait with the backdrop removed (Apple Vision), shown on the brand gradient. */
+export const DIRECTORS: Director[] = ABOUT.leaders.map((d, i) => ({
+  ...d, cutout: asset(`director-${i + 1}-cut.png`), profile: `/directors/${SLUGS[i]}`,
+}));
 
 /* Director profile pages. Facts from hemantsonare.com (biography and awards pages); add the
    accomplishments document and the profile deck here when they arrive. */
 export interface DirectorProfile {
-  slug: string; name: string; title: string; photo: string; summary: string;
+  slug: string; name: string; title: string; photo: string; cutout?: string; summary: string;
   bio: string[];
   highlights: { value: string; label: string }[];
   current: string[];
@@ -48,6 +52,7 @@ export const PROFILES: DirectorProfile[] = [
     name: "Dr. Hemant Shyam Sonare",
     title: "Director, Strategy & standards",
     photo: ABOUT.leaders[0].photo,
+    cutout: asset("director-1-cut.png"),
     summary: "A textile engineer, educator and first-generation entrepreneur with over two decades across education, garments, fashion, textiles and agriculture.",
     bio: [
       "Dr. Hemant Sonare guides Pratibhashyam's strategy and standards, so every export or domestic consignment meets the quality our global buyers expect.",
@@ -149,3 +154,9 @@ export const QUOTE = {
   products: ["Agriculture", "Fruits & Vegetables", "Dry Spices", "Grains, Pulses & Cereals", "Frozen Vegetables", "Dried & Dehydrated", "Cocopeat", "Makhana", "Nuts & Seeds", "Textile", "Pharmaceuticals", "EXIM Training"],
   whatsapp: "917249604373",
 };
+
+/* The other three directors: only their published name, role and description, until fuller bios are supplied. */
+PROFILES.push(...ABOUT.leaders.slice(1).map((d, i) => ({
+  slug: SLUGS[i + 1], name: d.name, title: `Director, ${d.role}`, photo: d.photo, cutout: asset(`director-${i + 2}-cut.png`),
+  summary: d.text, bio: [d.text], highlights: [], current: [], past: [], education: [], awards: [], documents: [], links: [],
+})));

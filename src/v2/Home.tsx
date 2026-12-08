@@ -118,9 +118,10 @@ function Products() {
   return (
     <section className="v2-section" id="products">
       <Head title="Four export categories, *one supplier.*" text="From Indian farms and factories to your port, with one team handling the order end to end." />
-      <div className="v2-bento v2-bento-products">
+      <div className="v2-bento v2-bento-products v2-prod-grid">
         <Link to={agri.path} className="v2-cell v2-tile v2-p-agri" data-reveal>
           <img src={agri.image} alt="" loading="lazy" />
+          <span className="v2-tile-index" aria-hidden="true">01</span>
           <div className="v2-tile-body">
             <span className="v2-tag">{agri.count} {agri.countLabel}</span>
             <h3>{agri.title}</h3>
@@ -132,6 +133,7 @@ function Products() {
         {rest.map((c, i) => (
           <Link key={c.slug} to={c.path} className={`v2-cell v2-tile ${area[i]}`} data-reveal>
             <img src={c.image} alt="" loading="lazy" />
+            <span className="v2-tile-index" aria-hidden="true">0{i + 2}</span>
             <div className="v2-tile-body">
               <span className="v2-tag">{c.count} {c.countLabel}</span>
               <h3>{c.title}</h3>
@@ -368,7 +370,8 @@ function Certificates() {
 
 /* ───────── Meet our directors: clean columns on ice; slides when they don't all fit ───────── */
 
-function Directors() {
+/** Leadership carousel. Also used on the About page (with its own section number). */
+export function Directors({ index = 6 }: { index?: number }) {
   const track = useRef<HTMLDivElement>(null);
   const [first, setFirst] = useState(0);
   const [edge, setEdge] = useState({ prev: false, next: false });
@@ -399,21 +402,25 @@ function Directors() {
     <section className="v2-people" id="directors" aria-roledescription="carousel" aria-label="Meet our directors">
       <div className="v2-people-inner">
         <header className="v2-people-head" data-reveal>
-          <p className="v2-eyebrow v2-eyebrow-ink"><span>(06)</span>Leadership</p>
+          <p className="v2-eyebrow v2-eyebrow-ink"><span>({String(index).padStart(2, "0")})</span>Leadership</p>
           <h2>The people behind every shipment. <span>Four directors oversee the whole export cycle themselves, from sourcing at the farm to the sealed container.</span></h2>
         </header>
 
         <div className="v2-people-track" ref={track} tabIndex={0} aria-label="Directors"
           onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); } }}>
           {DIRECTORS.map((d, i) => (
-            <article key={d.name} className={`v2-person${d.profile ? " has-profile" : ""}`} aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${d.name}`}>
-              <div className="v2-person-photo"><img src={d.photo} alt={`Portrait of ${d.name}`} loading="lazy" /></div>
-              <h3 className="v2-person-name">
-                {d.profile ? <Link to={d.profile} className="v2-person-link">{d.name}</Link> : d.name}
-              </h3>
-              <p className="v2-person-role">{d.role}</p>
-              <p className="v2-person-text">{d.text}</p>
-              {d.profile && <span className="v2-link v2-person-more" aria-hidden="true">View profile <SIcon name="arrow" /></span>}
+            <article key={d.name} className="v2-person" aria-roledescription="slide" aria-label={`${i + 1} of ${n}: ${d.name}`}>
+              <Link to={d.profile} className="v2-pcard" aria-label={`${d.name}, ${d.role}. View profile`}>
+                <div className="v2-pcard-face">
+                  <img src={d.cutout} alt="" loading="lazy" />
+                  <div className="v2-pcard-id"><h3>{d.name}</h3><p>{d.role}</p></div>
+                </div>
+                <div className="v2-pcard-back" aria-hidden="true">
+                  <div className="v2-pcard-id"><h3>{d.name}</h3><p>{d.role}</p></div>
+                  <p className="v2-pcard-brief">{d.text}</p>
+                </div>
+              </Link>
+              <Link to={d.profile} className="v2-pcard-btn" tabIndex={-1} aria-hidden="true">View profile <SIcon name="arrow" /></Link>
             </article>
           ))}
         </div>
@@ -435,7 +442,8 @@ function Directors() {
 
 /* ───────── Global presence ───────── */
 
-function Presence() {
+/** "Where we operate" map. Also used on the About page. */
+export function Presence() {
   return (
     <section className="v2-section v2-presence" id="presence">
       <header className="v2-head v2-head-center" data-reveal>
