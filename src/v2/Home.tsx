@@ -164,7 +164,7 @@ function WhyUs() {
   const [quality, direct, range, paperwork, freight, network] = WHY_US;
   return (
     <section className="v2-section" id="why">
-      <Head title="Why importers *source from us.*" text="Choosing an export partner decides whether your shipment arrives as ordered. Here is what we take off your plate." />
+      <Head title="Why importers *source from us.*" text="What we take off your plate, from farm to port." />
       <div className="v2-bento v2-bento-why">
         <article className="v2-cell v2-ice v2-w-quality" data-reveal>
           <SIcon name="shield" className="v2-cell-icon" />
