@@ -4,7 +4,7 @@ import { SiteIconSprite } from "../site/components/SiteIcon";
 import { TOP_CATEGORIES } from "../site/data/catalogue";
 import { FARM_TO_CONTAINER } from "../site/data/pages";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "../lib/motion";
-import { ABOUT_INTRO, CERTIFICATES, DIRECTORS, PRESENCE, STATS, WHY_US } from "./content";
+import { ABOUT_INTRO, CERTIFICATES, DIRECTORS, PRESENCE, SAMPLE_CERTIFICATES, STATS, WHY_US, type SampleCertificate } from "./content";
 import EarthHero from "./EarthHero";
 import { Footer, Header, Hl, SIcon, WorldMap, useReveal } from "./ui";
 
@@ -231,25 +231,137 @@ function WhyUs() {
 
 /* ───────── Certificates: data-driven, ready for the admin panel ───────── */
 
+/* Generated placeholder artwork (A4 portrait), clearly watermarked SAMPLE. Two looks: a patterned side band, or a large arc. */
+function SampleArt({ c }: { c: SampleCertificate }) {
+  const id = c.name.replace(/\W/g, "");
+  return (
+    <svg viewBox="0 0 210 297" className="v2-cert-art" role="img" aria-label={`Sample ${c.name} certificate (placeholder)`}>
+      <defs>
+        <pattern id={`p${id}`} width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="4" r="1.6" fill="#fff" opacity="0.35" />
+        </pattern>
+      </defs>
+      <rect width="210" height="297" fill="#fff" />
+      {c.style === "band" ? (
+        <>
+          <path d="M0 0H34C22 70 42 150 26 220C18 255 30 280 34 297H0Z" fill={c.accent} />
+          <path d="M0 0H34C22 70 42 150 26 220C18 255 30 280 34 297H0Z" fill={`url(#p${id})`} />
+        </>
+      ) : (
+        <>
+          <circle cx="128" cy="150" r="118" fill={c.accent} opacity="0.22" />
+          <path d="M22 40A118 118 0 0 0 40 262" fill="none" stroke={c.accent} strokeWidth="22" />
+        </>
+      )}
+      <g textAnchor="middle" fontFamily="Georgia, serif" fill="#1d2433">
+        <circle cx="122" cy="36" r="14" fill="none" stroke={c.accent} strokeWidth="2.5" />
+        <text x="122" y="40" fontSize="10" fontWeight="700" fill={c.accent} fontFamily="Arial, sans-serif">✓</text>
+        <text x="122" y="70" fontSize="11" fontStyle="italic" fontWeight="700">{c.title.length > 30 ? c.title.slice(0, 28) + "…" : c.title}</text>
+        <text x="122" y="84" fontSize="5">This is to certify that</text>
+        <text x="122" y="98" fontSize="8" fontWeight="700">PRATIBHASHYAM EXPORTS</text>
+        <text x="122" y="106" fontSize="4.5">Khamla Road, Nagpur, Maharashtra, India</text>
+        <text x="122" y="122" fontSize="5">has been assessed and found to comply with</text>
+        <text x="122" y="138" fontSize="10" fontWeight="700" fontFamily="Arial, sans-serif">{c.name}</text>
+        <text x="122" y="148" fontSize="5.5">{c.scope}</text>
+        <g fontSize="4.2" fill="#3a4357">
+          <text x="122" y="164">For the following scope of activities:</text>
+          <text x="122" y="172" fontWeight="700" fill="#1d2433">EXPORT OF AGRICULTURAL PRODUCTS,</text>
+          <text x="122" y="178" fontWeight="700" fill="#1d2433">TEXTILES AND PHARMACEUTICALS</text>
+          <text x="100" y="190" textAnchor="end">Date of issue: 01 Jan 2025</text>
+          <text x="144" y="190" textAnchor="start">Valid until: 31 Dec 2027</text>
+          <text x="122" y="198">Issued by: Sample Certification Body Pvt. Ltd.</text>
+        </g>
+        <text x="122" y="212" fontSize="4.5" fontWeight="700">Certificate No. SAMPLE-0000-0000</text>
+        <text x="122" y="276" fontSize="3.2" fill="#6b7385">This is a sample placeholder and not a valid certificate.</text>
+        <path d="M150 246c6-8 10 4 16-3s8 2 14-2" fill="none" stroke="#1d2433" strokeWidth="1" />
+        <line x1="146" y1="252" x2="190" y2="252" stroke="#9aa3b2" strokeWidth="0.6" />
+        <text x="168" y="258" fontSize="4">Authorised signatory</text>
+        <circle cx="76" cy="250" r="12" fill="none" stroke={c.accent} strokeWidth="1.5" opacity="0.7" />
+        <circle cx="76" cy="250" r="8" fill="none" stroke={c.accent} strokeWidth="0.8" opacity="0.7" />
+      </g>
+      {/* Border: outer accent rule with a fine inner line */}
+      <rect x="5" y="5" width="200" height="287" fill="none" stroke={c.accent} strokeWidth="2.2" />
+      <rect x="9" y="9" width="192" height="279" fill="none" stroke={c.accent} strokeWidth="0.6" opacity="0.7" />
+      <text x="118" y="170" textAnchor="middle" fontSize="34" fontWeight="800" fontFamily="Arial, sans-serif" fill="#1d2433" opacity="0.07" transform="rotate(-30 118 170)">SAMPLE</text>
+    </svg>
+  );
+}
+
+/* Infinite, auto-scrolling strip that people can also scroll or drag by hand. The list is rendered twice;
+   when the scroll passes the first copy it jumps back by exactly one copy, so the loop never shows a seam. */
+function CertCarousel({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    let paused = false, raf = 0, last = performance.now();
+    const auto = !prefersReducedMotion();
+    // Position kept as a float: per-frame steps are under 1px, which scrollLeft alone would round away
+    let pos = 1;
+    const tick = (t: number) => {
+      const dt = Math.min(t - last, 100); last = t;
+      if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft; // the person scrolled by hand
+      if (auto && !paused) pos += dt * 0.045; // ~45px per second
+      const half = el.scrollWidth / 2;
+      if (pos >= half) pos -= half; else if (pos <= 0) pos += half;
+      el.scrollLeft = pos;
+      raf = requestAnimationFrame(tick);
+    };
+    el.scrollLeft = 1;
+    raf = requestAnimationFrame(tick);
+    const pause = () => { paused = true; }, resume = () => { paused = false; };
+    // Drag to scroll with a mouse
+    let dragX: number | null = null, startLeft = 0;
+    const down = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; dragX = e.clientX; startLeft = el.scrollLeft; el.classList.add("is-dragging"); };
+    const move = (e: PointerEvent) => { if (dragX !== null) el.scrollLeft = startLeft - (e.clientX - dragX); };
+    const up = () => { dragX = null; el.classList.remove("is-dragging"); };
+    el.addEventListener("pointerenter", pause); el.addEventListener("pointerleave", resume);
+    el.addEventListener("focusin", pause); el.addEventListener("focusout", resume);
+    el.addEventListener("pointerdown", down); window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointerenter", pause); el.removeEventListener("pointerleave", resume);
+      el.removeEventListener("focusin", pause); el.removeEventListener("focusout", resume);
+      el.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+    };
+  }, []);
+  return (
+    <div className="v2-cert-stage">
+      <div className="v2-cert-strip" ref={ref} tabIndex={0} aria-label="Certificates, scrollable">
+        <ul className="v2-cert-track">{children}</ul>
+        <ul className="v2-cert-track" aria-hidden="true">{children}</ul>
+      </div>
+    </div>
+  );
+}
+
 function Certificates() {
-  if (!CERTIFICATES.length && !import.meta.env.DEV) return null;
+  const real = CERTIFICATES.length > 0;
   return (
     <section className="v2-section v2-certs" id="certificates">
       <Head title="Certifications *& registrations.*" text="The licences and certificates we hold to export from India." />
-      {CERTIFICATES.length ? (
-        <ul className="v2-bento v2-cert-grid">
-          {CERTIFICATES.map((c) => (
-            <li key={c.name} className="v2-cell v2-navy v2-cert" data-reveal>
-              {c.image ? <img src={c.image} alt={`${c.name} certificate`} loading="lazy" /> : <SIcon name="shield" className="v2-cell-icon" />}
+      <CertCarousel>
+        {real
+          ? CERTIFICATES.map((c) => (
+            <li key={c.name} className="v2-cert-item">
+              <figure className="v2-cert-paper">
+                <span className="v2-cert-badge">Certified</span>
+                {c.image ? <img src={c.image} alt={`${c.name} certificate`} loading="lazy" draggable={false} /> : <SIcon name="shield" />}
+              </figure>
               <h3>{c.name}</h3>
               <p>{c.issuer}</p>
-              {c.href && <a href={c.href} target="_blank" rel="noopener noreferrer" className="v2-link">View <SIcon name="arrow-ur" /></a>}
+            </li>
+          ))
+          : SAMPLE_CERTIFICATES.map((c) => (
+            <li key={c.name} className="v2-cert-item">
+              <figure className="v2-cert-paper">
+                <span className="v2-cert-badge is-sample">Sample</span>
+                <SampleArt c={c} />
+              </figure>
+              <h3>{c.name}</h3>
+              <p>{c.scope}</p>
             </li>
           ))}
-        </ul>
-      ) : (
-        <p className="v2-empty"><SIcon name="shield" />No certificates added yet. Add them in <code>src/v2/content.ts</code> (later, the admin panel). This placeholder only shows in development.</p>
-      )}
+      </CertCarousel>
     </section>
   );
 }

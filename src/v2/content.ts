@@ -112,6 +112,19 @@ export const PROFILES: DirectorProfile[] = [
 ];
 
 export interface Certificate { name: string; issuer: string; image?: string; href?: string }
+
+/* Placeholder certificates, drawn in code and marked SAMPLE. Shown only while CERTIFICATES is empty;
+   replace by adding real scans to CERTIFICATES (image = the scan). `style` picks the generated artwork. */
+export interface SampleCertificate { name: string; scope: string; title: string; style: "band" | "arc"; accent: string }
+export const SAMPLE_CERTIFICATES: SampleCertificate[] = [
+  { name: "ISO 9001:2015", scope: "Quality Management System", title: "Certificate of Registration", style: "arc", accent: "#2c6fd1" },
+  { name: "ISO 22000:2018", scope: "Food Safety Management", title: "Certificate of Registration", style: "band", accent: "#2b8ec9" },
+  { name: "IEC Registration", scope: "Importer–Exporter Code", title: "Certificate of Importer–Exporter Code", style: "arc", accent: "#c7652c" },
+  { name: "RCMC", scope: "Agro & Processed Food Exports", title: "Registration-cum-Membership Certificate", style: "band", accent: "#3a8f5a" },
+  { name: "FSSAI Licence", scope: "Food Business Operator", title: "Licence to Operate", style: "arc", accent: "#5a6fb8" },
+  { name: "Spices Registration", scope: "Exporter of Spices", title: "Certificate of Registration", style: "band", accent: "#b8442c" },
+  { name: "GST Registration", scope: "Goods and Services Tax", title: "Registration Certificate", style: "arc", accent: "#6a5acd" },
+];
 /* No verified certificate scans yet. Add real ones here (or via the admin panel); the section shows an empty state until then. */
 export const CERTIFICATES: Certificate[] = [];
 
