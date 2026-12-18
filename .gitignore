@@ -4,3 +4,5 @@ dist
 *.local
 *.tsbuildinfo
 scripts/.gen-content-map.mjs
+.vercel
+.env*
